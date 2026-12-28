@@ -645,8 +645,16 @@ void ModManager::onChatMessageReceived(const std::string &message)
 {
     for (auto &mod : mods)
     {
-        if (mod->isEnabled())
+        if (!mod->isEnabled())
+            continue;
+        try
+        {
             mod->onChatMessageReceived(message);
+        }
+        catch (...)
+        {
+            MC_LOG_WARN("mods", "A mod failed while processing chat message.\n");
+        }
     }
 }
 
