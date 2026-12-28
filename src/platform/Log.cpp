@@ -240,7 +240,12 @@ bool McLog::openSessionFile(const char* directory)
     const bool hasSeparator = len > 0 && (directory[len - 1] == '/' || directory[len - 1] == '\\' || directory[len - 1] == ':');
     std::snprintf(path, sizeof(path), hasSeparator ? "%sdebug.log" : "%s/debug.log", directory);
 
-    FILE* file = std::fopen(path, "w");
+    // Keep the previous run's diagnostics. A console restart can happen before
+    // the user has a chance to copy debug.log; opening with "w" erased exactly
+    // the evidence needed to diagnose it. The file is intentionally append-only
+    // for now; once crash reporting is stable, a bounded rotation policy can be
+    // added using the target filesystem's supported rename semantics.
+    FILE* file = std::fopen(path, "a");
     if (!file)
         return false;
 
@@ -249,6 +254,10 @@ bool McLog::openSessionFile(const char* directory)
     // Retained so commitFile() can reopen the same file in append mode.
     std::snprintf(g_logPath, sizeof(g_logPath), "%s", path);
     g_sinceCommit = 0;
+
+    std::fputs("\n[MC][I][log] ===== NEW SESSION =====\n", g_logFile);
+    if (g_syncWrites)
+        commitFile();
 
     if (g_earlyLogSize > 0)
         std::fwrite(g_earlyLog, 1, g_earlyLogSize, g_logFile);
