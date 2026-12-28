@@ -610,6 +610,10 @@ void NetClientHandler::handleFlying(Packet10Flying* packet)
     playerSP->ySize = 0.0f;
     playerSP->motionX = playerSP->motionY = playerSP->motionZ = 0.0;
     playerSP->setPositionAndRotation(posX, posY, posZ, yaw, pitch);
+    if (playerSP->getEntityClassID() == EntityClientPlayerMP::CLASS_ID)
+    {
+        static_cast<EntityClientPlayerMP*>(playerSP)->syncPositionAfterServerCorrection();
+    }
     worldClient->prioritizePlayerChunk(
         JavaArithmetic::intShr(MathHelper::floor_double(posX), 4),
         JavaArithmetic::intShr(MathHelper::floor_double(posZ), 4));
