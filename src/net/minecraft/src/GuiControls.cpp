@@ -60,7 +60,7 @@ void GuiControls::initGui()
 	nextY += 24;
 #endif
 	controlList.push_back(new GuiButton(200, width / 2 - 100, nextY, tr->translateKey("gui.done")));
-	screenTitle = tr->translateKey("controls.title");
+	screenTitle = PLATFORM_X360 ? uiText("Keyboard \screenTitle = tr->translateKey("controls.title"); Mouse") : tr->translateKey("controls.title");
 }
 
 void GuiControls::actionPerformed(GuiButton *button)
