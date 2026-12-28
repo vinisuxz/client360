@@ -20,7 +20,7 @@ EntityOtherPlayerMP::EntityOtherPlayerMP(World *world, jstring s)
 	stepHeight = 0.0f;
 	if (!s.empty())
 	{
-		skinUrl = "http://s3.amazonaws.com/MinecraftSkins/" + s + ".png";
+		skinUrl = "https://minotar.net/skin/" + s + ".png";
 	}
 	noClip = true;
 	field_22062_y = 0.25f;
