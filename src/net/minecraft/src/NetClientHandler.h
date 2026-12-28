@@ -65,6 +65,7 @@ class Packet132TileEntityData;
 class Packet61DoorChange;
 class Packet200Statistic;
 class Packet201PlayerInfo;
+class Packet250CustomPayload;
 class Packet202PlayerAbilities;
 class Entity;
 class EntityLiving;
@@ -163,6 +164,7 @@ public:
     void handleTileEntityData(Packet132TileEntityData* packet);
     void handleDoorChange(Packet61DoorChange* packet);                    // func_28115_a
     void handleStatistic(Packet200Statistic* packet);                    // func_27245_a
+    void handleCustomPayload(Packet250CustomPayload &packet) override;
     void handlePlayerInfo(Packet201PlayerInfo* packet);
     void handlePlayerAbilities(Packet202PlayerAbilities* packet);
     
@@ -260,6 +262,7 @@ private:
     bool terrainDownloaded;      // field_1210_g - true cuando se ha descargado el terreno inicial
     MapStorage* mapStorage;      // field_28118_b
     Random rand;
+    std::unordered_map<std::string, std::string> remoteSkinUrls;
     std::unordered_map<jstring, std::unique_ptr<GuiPlayerInfo>> playerInfoMap;
     std::vector<GuiPlayerInfo*> playerNames;
     unsigned long preChunkLoadCount = 0;

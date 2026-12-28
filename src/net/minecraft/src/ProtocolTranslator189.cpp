@@ -3450,11 +3450,25 @@ void translateClientbound(Session189 &s, uint32_t id189,
 				const uint32_t properties = c.varint();
 				for (uint32_t p = 0; p < properties && c.ok; p++)
 				{
-					c.str189(); // property name
-					c.str189(); // value
-					if (c.u8() != 0)
-						c.str189(); // signature
-				}
+                                const std::string propertyName = c.str189();
+                                const std::string propertyValue = c.str189();
+                                if (c.u8() != 0)
+                                        c.str189(); // signature
+                                if (!c.ok)
+                                        return;
+                                if (propertyName == "textures" && !name.empty() && !propertyValue.empty())
+                                {
+                                        const std::string skinPayload = name + "
+" + propertyValue;
+                                        if (skinPayload.size() <= 32766)
+                                        {
+                                                Writer skinWriter;
+                                                skinWriter.str125("PXSKIN", 16);
+                                                skinWriter.i16(static_cast<int16_t>(skinPayload.size()));
+                                                skinWriter.raw(reinterpret_cast<const uint8_t *>(skinPayload.data()), skinPayload.size());
+                                                pushNative(out, kNPlugin, skinWriter);
+                                        }
+                                }
 				c.varint(); // gamemode
 				const int32_t ping = c.svarint();
 				if (c.u8() != 0)

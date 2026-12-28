@@ -1,5 +1,7 @@
 #include "platform/Log.h"
 #include "NetClientHandler.h"
+#include "AuthJson.h"
+#include "Packet250CustomPayload.h"
 #include "java/Arithmetic.h"
 #include <algorithm>
 #include <iostream>
@@ -493,6 +495,9 @@ void NetClientHandler::handleNamedEntitySpawn(Packet20NamedEntitySpawn* packet)
     float pitch = (float)(packet->pitch * 360) / 256.0f;
     
     EntityOtherPlayerMP* otherPlayer = new EntityOtherPlayerMP(mc->theWorld, packet->name);
+    const auto skinEntry = remoteSkinUrls.find(packet->name);
+    if (skinEntry != remoteSkinUrls.end())
+        otherPlayer->skinUrl = skinEntry->second;
     
     otherPlayer->prevPosX = otherPlayer->lastTickPosX = otherPlayer->serverPosX = packet->xPosition;
     otherPlayer->prevPosY = otherPlayer->lastTickPosY = otherPlayer->serverPosY = packet->yPosition;
