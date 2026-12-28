@@ -3458,8 +3458,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
                                         return;
                                 if (propertyName == "textures" && !name.empty() && !propertyValue.empty())
                                 {
-                                        const std::string skinPayload = name + "
-" + propertyValue;
+                                        const std::string skinPayload = name + "\n" + propertyValue;
                                         if (skinPayload.size() <= 32766)
                                         {
                                                 Writer skinWriter;
@@ -3468,6 +3467,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
                                                 skinWriter.raw(reinterpret_cast<const uint8_t *>(skinPayload.data()), skinPayload.size());
                                                 pushNative(out, kNPlugin, skinWriter);
                                         }
+                                }
                                 }
 				c.varint(); // gamemode
 				const int32_t ping = c.svarint();

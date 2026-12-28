@@ -1688,3 +1688,45 @@ bool NetClientHandler::isServerHandler()
 {
     return false;
 }
+
+// PXSKIN: "nome\nvalor" (propriedade "textures" em base64), criado pelo ProtocolTranslator189.
+void NetClientHandler::handleCustomPayload(Packet250CustomPayload &packet)
+{
+    if (packet.channel != "PXSKIN")
+        return;
+    const std::string payload(packet.data.begin(), packet.data.end());
+    const std::size_t split = payload.find('\n');
+    if (split == std::string::npos)
+        return;
+
+    std::string json;
+    unsigned int bits = 0;
+    int count = 0;
+    for (std::size_t i = split + 1; i < payload.size(); ++i)
+    {
+        const char c = payload[i];
+        int v;
+        if (c >= 'A' && c <= 'Z') v = c - 'A';
+        else if (c >= 'a' && c <= 'z') v = c - 'a' + 26;
+        else if (c >= '0' && c <= '9') v = c - '0' + 52;
+        else if (c == '+') v = 62;
+        else if (c == '/') v = 63;
+        else break;
+        bits = ((bits << 6) | static_cast<unsigned int>(v)) & 0xFFFFFF;
+        count += 6;
+        if (count >= 8)
+        {
+            count -= 8;
+            json += static_cast<char>((bits >> count) & 0xFF);
+        }
+    }
+
+    AuthJson::Value root;
+    if (!AuthJson::parse(json, root))
+        return;
+    const AuthJson::Value *textures = root.member("textures");
+    const AuthJson::Value *skin = textures ? textures->member("SKIN") : nullptr;
+    const AuthJson::Value *url = skin ? skin->member("url") : nullptr;
+    if (url && url->isString())
+        remoteSkinUrls[payload.substr(0, split)] = url->text;
+}
